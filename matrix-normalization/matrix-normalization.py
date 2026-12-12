@@ -11,16 +11,7 @@ def matrix_normalization(matrix: list, axis=None, norm_type: str = "l2") -> np.n
             l1 = np.where(l1 == 0, 1, l1)
             return np.true_divide(m, l1, out=m)
         case "l2":
-            match axis:
-                case 0:
-                    s = np.einsum('ij,ij->j', m, m)
-                    s = np.expand_dims(s, axis=axis)
-                case 1:
-                    s = np.einsum('ij,ij->i', m, m)
-                    s = np.expand_dims(s, axis=axis)
-                case _:
-                    s = np.einsum('ij,ij->', m, m)
-            l2 = np.sqrt(s)
+            l2 = np.sqrt(np.sum(np.square(m), axis=axis, keepdims=True))
             l2 = np.where(l2 == 0, 1, l2)
             return np.true_divide(m, l2, out=m)
         case "max":
