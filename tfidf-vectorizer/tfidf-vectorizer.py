@@ -57,19 +57,12 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
         dtype=np.float64
     )
 
-    
     # compute entries
     for row, count in enumerate(document_counters):
         size_d = count.total()
-        rows = list()
-        rows.append(row)
-        vals = list()
-        cols = list()
         for token, token_freq in count.items():
             col = column_lookup[token]
             idf = idf_lookup[token]
-            cols.append(col)
-            vals.append((token_freq / size_d) * idf)
-        result[rows, cols] = vals
+            result[row, col] = (token_freq / size_d) * idf
 
     return dict({"tfidf_matrix" : result, "vocabulary": vocabulary})
