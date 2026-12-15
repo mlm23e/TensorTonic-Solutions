@@ -7,54 +7,53 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     """
     Returns a dictionary with tfidf_matrix and vocabulary.
     """
-    # N -- total number of documents (number of rows)
+    # N - total number of documents (# of rows)
     doc_N = len(documents)
     
-    # global Counter for terms in all documents
+    # counter for document frequencies (df dictionary)
     corpus_counter = Counter()
     # list of Counter objects, one for each document
     document_counters = list()
-    
+
+    """
+    construct:
+        -term frequency per document (term-frequency)
+        -document frequency per term (document-frequency) 
+    """
     # for each document
     for doc in documents:
-        # tokenize (lowercase and no whitespace) and sort
+        # tokenize (lowercase and no whitespace)
         terms = doc.lower().split()
-        terms.sort()
-        # create a document counter to add to the list document_counters
+        # create a term counter for the document
         doc_counter = Counter(terms)
-        del terms
-        # add to the list
+        # add to the list for each doc
         document_counters.append(doc_counter)
-        # update the global counter for our vectorization
-        corpus_counter.update(doc_counter)
-        # delete doc_counter to free memory
-        del doc_counter
+        # create/update the df dictionary
+        corpus_counter.update(set(terms))
+        # delete doc_counter and terms to free memory
+        del terms, doc_counter
 
-    # sort the global counter
+    # sort the df dictionary
     corpus_counter = dict(sorted(corpus_counter.items()))
-    # vocabulary (number of columns)
+    
+    # construct a vocabulary (number of columns)
     vocabulary = list(corpus_counter.keys())
-    vocab = len(vocabulary)
+    
+    # construct a column lookup and idf lookup
+    column_lookup = dict()
+    idf_lookup = dict()
+    for index, token in enumerate(vocabulary):
+        column_lookup[token] = index
+        idf_lookup[token] = math.log(
+            doc_N / float(corpus_counter[token])
+        )
+        
+    # construct result matrix
+    result = np.zeros(shape=(doc_N, len(vocabulary)), dtype=np.float64)
 
-    # construct matrix
-    result = np.zeros(shape=(doc_N, vocab), dtype=np.float64)
-
-    # for term in vocabulary
-    for index, term in enumerate(vocabulary):
-        # store the tf for each document in a list
-        tf_list = list()
-        for doc in document_counters:
-            tf_list.append(term_frequency(term, doc))
-        # convert to a numpy array
-        tf_list = np.asarray(tf_list)
-        # determine the number of documents containing term
-        df_term = np.float64(df(term, document_counters))
-        # determine IDF using non-smoothed natural-log
-        idf = math.log(doc_N / df_term)
-        # scale the TF array by the IDF
-        column = np.multiply(idf, tf_list)
-        # assign the array as the word's corresponding column in the result
-        result[:, index] = column
+    for row, count in enumerate(document_counters):
+        for token in count:
+            result[row][column_lookup[token]] = (count[token] / float(count.total())) * idf_lookup[token] 
         
         
         
@@ -75,7 +74,7 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     
 
 """
-Returns the term-frequency as a np.float64 number when given a document (Counter) and a term (string). If length of the document list is zero, this function returns 0. Otherwise, it returns the term frequency for the given term in the document using the collections. Counter data type. 
+Returns the term-frequency as a np.float64 number when given a document's term count (Counter) and a term (string). If length of the document list is zero, this function returns 0. Otherwise, it returns the term frequency for the given term in the document using the collections.Counter data type. 
 """
 def term_frequency(term: str, document : Counter) -> np.float64:
     size_d = document.total()
@@ -85,7 +84,7 @@ def term_frequency(term: str, document : Counter) -> np.float64:
         return 0.0
 
 """
-This function loops through a list of Counter dicts for each document and returns the document frequency for the given @term. 
+This function loops through a list of collections.Counter dicts for each document and returns the document frequency for the given term string. 
 """
 def df(term: str, document_counts: list[dict])-> int:
     docs_with_term = 0
