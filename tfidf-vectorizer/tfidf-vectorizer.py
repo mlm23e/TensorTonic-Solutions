@@ -1,7 +1,6 @@
 import math
 from collections import Counter
 import numpy as np
-import multiprocessing
 
 def tfidf_vectorizer(documents: list[str]) -> dict:
     """
@@ -52,7 +51,9 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     result = np.zeros(shape=(doc_N, len(vocabulary)), dtype=np.float64)
 
     for row, count in enumerate(document_counters):
-        for token in count:
-            result[row][column_lookup[token]] = (count[token] / float(count.total())) * idf_lookup[token] 
+        size_d = count.total()
+        for token, c in count.items():
+            col = column_lookup[token]
+            result[row, col] = (c / float(size_d)) * idf_lookup[token] 
 
     return dict({"tfidf_matrix" : result, "vocabulary": vocabulary})
