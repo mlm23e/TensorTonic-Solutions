@@ -43,8 +43,9 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     idf_lookup = dict()
     for index, token in enumerate(vocabulary):
         column_lookup[token] = index
+        df = corpus_counter[token]
         idf_lookup[token] = math.log(
-            doc_N / float(corpus_counter[token])
+            doc_N / float(df)
         )
         
     # construct result matrix
