@@ -11,7 +11,7 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     
     # counter for document frequencies (df dictionary)
     corpus_counter = Counter()
-    # list of Counter objects, one for each document
+    # list of counters with term frequencies for each document
     document_counters = list()
 
     """
@@ -25,10 +25,12 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
         terms = doc.lower().split()
         # create a term counter for the document
         doc_counter = Counter(terms)
+        
         # add to the list for each doc
         document_counters.append(doc_counter)
         # create/update the df dictionary
         corpus_counter.update(set(terms))
+        
         # delete doc_counter and terms to free memory
         # del terms, doc_counter
 
@@ -49,13 +51,18 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
         )
         
     # construct result matrix
-    result = np.zeros(shape=(doc_N, len(vocabulary)), dtype=np.float64)
+    # with shape (len(documents), len(vocabulary))
+    result = np.zeros(
+        shape=(doc_N, len(vocabulary)), 
+        dtype=np.float64
+    )
 
+    # compute entries
     for row, count in enumerate(document_counters):
         size_d = count.total()
         for token, token_freq in count.items():
             col = column_lookup[token]
             idf = idf_lookup[token]
-            result[row, col] = (token_freq / float(size_d)) * idf
+            result[row, col] = (token_freq / size_d) * idf
 
     return dict({"tfidf_matrix" : result, "vocabulary": vocabulary})
