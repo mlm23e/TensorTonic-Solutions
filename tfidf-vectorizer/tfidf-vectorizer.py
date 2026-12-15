@@ -1,7 +1,7 @@
 import math
 from collections import Counter
 import numpy as np
-import threading
+import multiprocessing
 
 def tfidf_vectorizer(documents: list[str]) -> dict:
     """
@@ -54,41 +54,5 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
     for row, count in enumerate(document_counters):
         for token in count:
             result[row][column_lookup[token]] = (count[token] / float(count.total())) * idf_lookup[token] 
-        
-        
-        
-
 
     return dict({"tfidf_matrix" : result, "vocabulary": vocabulary})
-        
-        
-        
-        
-        
-        
-        
-    
-
-
-
-    
-
-"""
-Returns the term-frequency as a np.float64 number when given a document's term count (Counter) and a term (string). If length of the document list is zero, this function returns 0. Otherwise, it returns the term frequency for the given term in the document using the collections.Counter data type. 
-"""
-def term_frequency(term: str, document : Counter) -> np.float64:
-    size_d = document.total()
-    if document[term] >= 0 and size_d > 0:
-        return np.float64(document[term]) / size_d
-    else :
-        return 0.0
-
-"""
-This function loops through a list of collections.Counter dicts for each document and returns the document frequency for the given term string. 
-"""
-def df(term: str, document_counts: list[dict])-> int:
-    docs_with_term = 0
-    for doc in document_counts:
-        if doc[term] > 0:
-            docs_with_term += 1
-    return docs_with_term
