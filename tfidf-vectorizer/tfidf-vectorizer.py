@@ -30,7 +30,7 @@ def tfidf_vectorizer(documents: list[str]) -> dict:
         # create/update the df dictionary
         corpus_counter.update(set(terms))
         # delete doc_counter and terms to free memory
-        del terms, doc_counter
+        # del terms, doc_counter
 
     # sort the df dictionary
     corpus_counter = dict(sorted(corpus_counter.items()))
